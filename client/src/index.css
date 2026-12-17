@@ -1,0 +1,29 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/typography';
+
+@theme {
+  --font-sans: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
+  --color-brand: #f97316;
+  --color-ink: #1f2937;
+}
+
+html { scroll-behavior: smooth; }
+body { @apply bg-gray-50 text-gray-800 antialiased; }
+
+/* Nội dung bài viết: chừa khoảng khi nhảy tới mục lục (header sticky) */
+.post-content :is(h2, h3) { scroll-margin-top: 90px; }
+
+/* Trình soạn thảo Quill */
+.ql-container { min-height: 320px; font-family: inherit; font-size: 16px; }
+.ql-toolbar.ql-snow, .ql-container.ql-snow { border-color: #e5e7eb; }
+.ql-toolbar.ql-snow { border-radius: 12px 12px 0 0; }
+.ql-container.ql-snow { border-radius: 0 0 12px 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}

@@ -1,0 +1,93 @@
+@startuml MarketPulse_UseCase
+' Sơ đồ use case tổng quát — MarketPulse
+' Xuất ảnh: cài extension "PlantUML" trong VS Code rồi Alt+D để xem,
+' hoặc dán nội dung vào https://www.plantuml.com/plantuml
+!pragma layout smetana
+left to right direction
+skinparam actorStyle default
+skinparam usecase {
+  BackgroundColor white
+  BorderColor #F97316
+}
+
+actor "Khách" as Guest
+actor "Thành viên" as Member
+actor "Tác giả" as Author
+actor "Admin" as Admin
+
+Member -|> Guest
+Author -|> Member
+Admin -|> Author
+
+rectangle "Hệ thống Blog MarketPulse" {
+  package "Chức năng của Khách" {
+    usecase "Xem trang chủ" as UC1
+    usecase "Xem danh sách bài viết" as UC2
+    usecase "Xem chi tiết bài viết" as UC3
+    usecase "Xem bài theo danh mục" as UC4
+    usecase "Xem trang tác giả" as UC5
+    usecase "Tìm kiếm & lọc bài viết" as UC6
+    usecase "Chia sẻ bài viết" as UC7
+    usecase "Đăng ký nhận bản tin" as UC8
+    usecase "Gửi liên hệ / hợp tác" as UC9
+    usecase "Đăng ký tài khoản" as UC10
+    usecase "Đăng nhập" as Login
+  }
+  package "Chức năng của Thành viên" {
+    usecase "Thả tim bài viết" as M1
+    usecase "Bình luận bài viết" as M2
+    usecase "Xoá bình luận của mình" as M3
+    usecase "Sửa hồ sơ & đổi avatar" as M4
+    usecase "Đăng xuất" as M5
+  }
+  package "Chức năng của Tác giả" {
+    usecase "Viết bài (rich text, ảnh bìa)" as A1
+    usecase "Lưu nháp / đăng bài" as A2
+    usecase "Thiết lập SEO & khối CTA" as A3
+    usecase "Sửa / xoá bài của mình" as A4
+  }
+  package "Chức năng của Admin" {
+    usecase "Xem dashboard thống kê" as D1
+    usecase "Quản lý tất cả bài viết" as D2
+    usecase "Quản lý danh mục & tag" as D3
+    usecase "Quản lý bình luận" as D4
+    usecase "Quản lý người dùng & phân quyền" as D5
+    usecase "Xem & xuất danh sách bản tin (CSV)" as D6
+    usecase "Xem hộp thư liên hệ" as D7
+  }
+}
+
+Guest --> UC1
+Guest --> UC2
+Guest --> UC3
+Guest --> UC4
+Guest --> UC5
+Guest --> UC6
+Guest --> UC7
+Guest --> UC8
+Guest --> UC9
+Guest --> UC10
+Guest --> Login
+
+Member --> M1
+Member --> M2
+Member --> M3
+Member --> M4
+Member --> M5
+
+Author --> A1
+Author --> A2
+Author --> A3
+Author --> A4
+
+Admin --> D1
+Admin --> D2
+Admin --> D3
+Admin --> D4
+Admin --> D5
+Admin --> D6
+Admin --> D7
+
+note "Mọi chức năng của Thành viên, Tác giả, Admin\nđều <<include>> Đăng nhập" as N1
+N1 .. Login
+@enduml
