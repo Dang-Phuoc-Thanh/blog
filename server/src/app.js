@@ -9,6 +9,7 @@ import contactRoutes from './routes/contact.routes.js';
 import userRoutes from './routes/user.routes.js';
 import statsRoutes from './routes/stats.routes.js';
 import uploadRoutes from './routes/upload.routes.js';
+import aiRoutes from './routes/ai.routes.js';
 import { errorHandler, notFound } from './middlewares/errorHandler.js';
 
 const app = express();
@@ -33,6 +34,7 @@ app.use('/api/contacts', contactRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/stats', statsRoutes);
 app.use('/api/upload', uploadRoutes);
+app.use('/api/ai', aiRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { FileText, FolderTree, Inbox, LayoutDashboard, Mail, MessageCircle, PenSquare, Users, ExternalLink } from 'lucide-react';
+import { FileText, FolderTree, Inbox, LayoutDashboard, Mail, MessageCircle, PenSquare, Sparkles, Users, ExternalLink } from 'lucide-react';
 import Logo from './Logo.jsx';
 import useAuth from '../../hooks/useAuth.js';
 
@@ -7,6 +7,7 @@ const mainMenu = [
   { to: '/admin', label: 'Tổng quan', icon: LayoutDashboard, end: true },
   { to: '/admin/posts', label: 'Bài viết', icon: FileText, end: true },
   { to: '/admin/posts/new', label: 'Viết bài mới', icon: PenSquare },
+  { to: '/admin/posts/ai', label: 'Viết bài bằng AI', icon: Sparkles },
 ];
 
 const adminMenu = [

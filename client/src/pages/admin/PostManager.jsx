@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { Eye, Pencil, Plus, Star, Trash2 } from 'lucide-react';
+import { Eye, Pencil, Plus, Sparkles, Star, Trash2 } from 'lucide-react';
 import useAuth from '../../hooks/useAuth.js';
 import useFetch from '../../hooks/useFetch.js';
 import { deletePost, getPosts } from '../../services/postService.js';
@@ -37,6 +37,7 @@ export default function PostManager() {
   return (
     <>
       <PageHeader title="Quản lý bài viết" description={`${data?.total ?? 0} bài viết`}>
+        <Link to="/admin/posts/ai" className="inline-flex items-center gap-2 rounded-lg border border-orange-200 bg-white px-4 py-2.5 text-sm font-semibold text-orange-600 hover:bg-orange-50"><Sparkles size={17} /> Viết bằng AI</Link>
         <Link to="/admin/posts/new" className="inline-flex items-center gap-2 rounded-lg bg-orange-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-orange-600"><Plus size={17} /> Viết bài</Link>
       </PageHeader>
 

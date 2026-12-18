@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import ReactQuill from 'react-quill-new';
 import 'react-quill-new/dist/quill.snow.css';
 import toast from 'react-hot-toast';
@@ -49,8 +49,16 @@ export default function PostEditor() {
   const isEdit = Boolean(id);
   const navigate = useNavigate();
   const { data: categories } = useFetch(getCategories);
-  const [form, setForm] = useState(emptyPost);
-  const [slugTouched, setSlugTouched] = useState(false);
+  // Bản nháp chuyển từ trang "Viết bài bằng AI" (chưa lưu CSDL) → điền sẵn vào form
+  const draft = useLocation().state?.draft;
+  const [form, setForm] = useState(() => (isEdit || !draft ? emptyPost : {
+    ...emptyPost,
+    ...draft,
+    tags: (draft.tags || []).join(', '),
+    seo: { ...emptyPost.seo, ...draft.seo },
+    cta: { ...emptyPost.cta, ...draft.cta },
+  }));
+  const [slugTouched, setSlugTouched] = useState(Boolean(draft));
   const [loading, setLoading] = useState(isEdit);
   const [saving, setSaving] = useState('');
   const quillRef = useRef(null);

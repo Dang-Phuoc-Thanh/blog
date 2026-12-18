@@ -26,6 +26,7 @@ import Profile from '../pages/auth/Profile.jsx';
 const Dashboard = lazy(() => import('../pages/admin/Dashboard.jsx'));
 const PostManager = lazy(() => import('../pages/admin/PostManager.jsx'));
 const PostEditor = lazy(() => import('../pages/admin/PostEditor.jsx'));
+const AiWriter = lazy(() => import('../pages/admin/AiWriter.jsx'));
 const Categories = lazy(() => import('../pages/admin/Categories.jsx'));
 const Comments = lazy(() => import('../pages/admin/Comments.jsx'));
 const Users = lazy(() => import('../pages/admin/Users.jsx'));
@@ -59,6 +60,7 @@ export default function AppRoutes() {
           <Route index element={<Dashboard />} />
           <Route path="posts" element={<PostManager />} />
           <Route path="posts/new" element={<PostEditor />} />
+          <Route path="posts/ai" element={<AiWriter />} />
           <Route path="posts/:id/edit" element={<PostEditor />} />
           {/* Chỉ admin */}
           <Route element={<AdminRoute roles={['admin']} />}>

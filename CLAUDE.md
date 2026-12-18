@@ -46,6 +46,7 @@
 13. **Lượt xem & lượt thích** cho từng bài
 14. **Dashboard thống kê (admin):** tổng bài, lượt xem, số người đăng ký bản tin, top 5 bài hot, biểu đồ lượt xem theo ngày
 15. **Form liên hệ / hợp tác quảng cáo:** khách gửi yêu cầu, admin xem trong trang quản trị
+16. **Viết bài bằng AI (Groq):** author/admin nhập chủ đề, chọn danh mục, hook mở bài, loại ảnh bìa, giọng văn, độ dài → server tìm thông tin trên web (Groq `browser_search`), viết bài (JSON), tạo ảnh bìa (Pollinations, lưu `uploads/`) → **xem trước**, rồi mới đăng / lưu nháp / mở trong trình soạn thảo. API AI không lưu CSDL; bài chỉ được tạo qua `POST /api/posts`. Gói miễn phí: Groq ~200k token/ngày/model (1 lần tìm kiếm ≈ 25–30k), Pollinations 1 ảnh / 45 giây
 
 **Trải nghiệm dashboard admin:** giao diện responsive theo tông cam `#F97316` + xám đậm; các thẻ thống kê, biểu đồ và danh sách có hiệu ứng xuất hiện nhẹ khi tải, hover tinh tế; biểu đồ có tooltip khi rê chuột và chọn được khoảng thời gian 7 / 30 ngày. Tôn trọng thiết lập giảm chuyển động của hệ điều hành.
 
@@ -81,7 +82,8 @@
 |---|---|
 | Dashboard thống kê | `/admin` |
 | Quản lý bài viết | `/admin/posts` |
-| Viết / Sửa bài | `/admin/posts/new`, `/admin/posts/:id/edit` |
+| Viết / Sửa bài | `/admin/posts/new`, `/admin/posts/:id/edit` (nhận `location.state.draft` từ trang AI) |
+| Viết bài bằng AI (author, admin) | `/admin/posts/ai` |
 | Danh mục & tag | `/admin/categories` |
 | Bình luận | `/admin/comments` |
 | Người dùng | `/admin/users` |
@@ -154,6 +156,10 @@ Stats       GET    /api/stats                      (admin, toàn blog)
             GET    /api/stats/me                   (author, admin — bài của chính mình kèm views/likes/comments; client tự lọc)
 
 Upload      POST   /api/upload                     (user, field "image", trả { url: "/uploads/..." } — đường dẫn tương đối)
+
+AI          POST   /api/ai/generate-post           (author, admin; { topic, category, hooks[], customHook, tone, length, imageStyle, useSearch }
+                                                    → { post, imagePrompt, sources[], warnings[] }; KHÔNG lưu CSDL)
+            POST   /api/ai/cover                   (author, admin; { prompt, imageStyle } → { coverImage })
 ```
 
 `GET /api/posts` trả `data: { posts, page, totalPages, total }`; tham số thêm: `author` (id), `status=all` (chỉ staff, gồm bản nháp). Route `/tags`, `/featured`, `/popular`, `/id/:id` phải khai báo **trước** `/:slug`.
@@ -183,9 +189,9 @@ marketpulse/
 │   │   ├── pages/
 │   │   │   ├── public/        Home, Blog, PostDetail, Category, Search, Author, About, Contact, NotFound
 │   │   │   ├── auth/          Login, Register, Profile, AuthCard
-│   │   │   └── admin/         Dashboard, PostManager, PostEditor, Categories, Comments, Users, Subscribers, Contacts
+│   │   │   └── admin/         Dashboard, PostManager, PostEditor, AiWriter, Categories, Comments, Users, Subscribers, Contacts
 │   │   ├── context/           AuthContext.jsx
-│   │   ├── services/          api.js, authService.js, postService.js, ... + mock/ (dữ liệu giả khi VITE_USE_MOCK=true)
+│   │   ├── services/          api.js, authService.js, postService.js, aiService.js, ... + mock/ (dữ liệu giả khi VITE_USE_MOCK=true)
 │   │   ├── hooks/             useAuth.js, useFetch.js, usePostQuery.js, useDocumentMeta.js, useCountUp.js, useFlipList.js, useReducedMotion.js
 │   │   ├── routes/            AppRoutes.jsx, ProtectedRoute.jsx, AdminRoute.jsx
 │   │   ├── utils/             formatDate.js, readingTime.js, slugify.js, toc.js
@@ -199,16 +205,17 @@ marketpulse/
 │   ├── src/
 │   │   ├── config/            db.js
 │   │   ├── models/            User, Post, Category, Comment, Subscriber, Contact, DailyStat, index.js
-│   │   ├── controllers/       auth, post, category, comment, subscriber, contact, user, stats
+│   │   ├── controllers/       auth, post, category, comment, subscriber, contact, user, stats, ai
 │   │   ├── routes/            *.routes.js tương ứng
 │   │   ├── middlewares/       auth.js (protect, optionalAuth), isAdmin.js (isAdmin, isStaff), validate.js, upload.js, errorHandler.js
-│   │   ├── utils/             slugify.js (slugify, uniqueSlug), generateToken.js, response.js (ok, HttpError)
-│   │   ├── seed/              seed.js (xoá sạch DB marketpulse rồi tạo dữ liệu mẫu)
+│   │   ├── utils/             slugify.js (slugify, uniqueSlug), generateToken.js, response.js (ok, HttpError), groq.js (searchWeb, chatJson), aiImage.js (createCoverImage)
+│   │   ├── seed/              seed.js (xoá sạch DB rồi tạo dữ liệu mẫu), backup.js / restore.js (sao lưu / khôi phục DB + uploads qua server/backup/, định dạng EJSON)
 │   │   └── app.js
 │   ├── uploads/
-│   ├── .env.example
+│   ├── .env                   # (tự tạo, không commit)
 │   └── server.js
 │
+├── docs/                          # usecase/, kientruc/, csdl/ (ảnh sơ đồ PNG cho báo cáo)
 ├── README.md
 └── .gitignore
 ```
@@ -229,16 +236,20 @@ Tailwind v4 không cần `tailwind.config.js`: theme khai báo bằng `@theme` t
 
 ## 8. Biến môi trường
 
-`server/.env.example`
+`server/.env` (tự tạo, không commit)
 ```
 PORT=5000
 MONGO_URI=mongodb://127.0.0.1:27017/marketpulse
 JWT_SECRET=doi_chuoi_bi_mat_nay
 JWT_EXPIRES_IN=7d
 CLIENT_URL=http://localhost:5173   # nhiều địa chỉ thì cách nhau bởi dấu phẩy
+GROQ_API_KEY=                      # viết bài bằng AI (https://console.groq.com/keys)
+# GROQ_MODEL=openai/gpt-oss-120b         # tuỳ chọn: model viết bài (lỗi/hết lượt → tự thử qwen, gpt-oss-20b)
+# GROQ_SEARCH_MODEL=openai/gpt-oss-20b   # tuỳ chọn: model tìm kiếm web
+# POLLINATIONS_API_KEY=                  # tuỳ chọn: tạo ảnh bìa không giới hạn
 ```
 
-`client/.env.example`
+`client/.env` (tự tạo, không commit)
 ```
 VITE_API_URL=http://localhost:5000/api
 VITE_USE_MOCK=true   # true = chạy giao diện bằng dữ liệu giả; false = gọi API thật

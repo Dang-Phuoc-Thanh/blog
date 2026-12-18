@@ -7,7 +7,9 @@
   "scripts": {
     "dev": "nodemon server.js",
     "start": "node server.js",
-    "seed": "node src/seed/seed.js"
+    "seed": "node src/seed/seed.js",
+    "backup": "node src/seed/backup.js",
+    "restore": "node src/seed/restore.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -23,5 +25,8 @@
   },
   "devDependencies": {
     "nodemon": "^3.1.14"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }

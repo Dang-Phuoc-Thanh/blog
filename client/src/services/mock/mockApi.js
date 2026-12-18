@@ -273,3 +273,29 @@ export function getMyStats() {
     }));
   return delay({ posts: mine });
 }
+
+/* ---------- Viết bài bằng AI (giả lập, không gọi Groq) ---------- */
+export function generateAiPost({ topic, category }) {
+  const title = `${topic.charAt(0).toUpperCase()}${topic.slice(1)}: hướng dẫn từ A đến Z`;
+  return delay({
+    post: {
+      title,
+      slug: slugify(title),
+      excerpt: `Bài viết mẫu (chế độ dữ liệu giả) về "${topic}". Bật API thật để AI viết nội dung.`,
+      content: `<p>Bạn đã bao giờ tự hỏi vì sao chiến dịch về <strong>${topic}</strong> của đối thủ luôn hiệu quả hơn?</p>`
+        + '<h2>1. Hiểu đúng vấn đề</h2><p>Đây là nội dung giả lập để xem trước giao diện.</p>'
+        + '<h2>2. Các bước triển khai</h2><ul><li>Xác định mục tiêu</li><li>Chọn kênh phù hợp</li><li>Đo lường và tối ưu</li></ul>'
+        + '<h2>3. Kết luận</h2><p>Hãy bắt đầu từ những bước nhỏ và đo lường thường xuyên.</p>',
+      coverImage: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1200',
+      category,
+      tags: ['marketing', 'huong-dan'],
+      seo: { metaTitle: title.slice(0, 60), metaDesc: `Hướng dẫn chi tiết về ${topic}.`, ogImage: '' },
+      cta: { text: 'Nhận tư vấn chiến lược miễn phí', link: '/contact' },
+    },
+    imagePrompt: `${topic}, digital marketing concept`,
+    sources: [],
+    warnings: ['Đang chạy chế độ dữ liệu giả (VITE_USE_MOCK=true): bài viết là mẫu cố định, không gọi AI.'],
+  }, 1200);
+}
+
+export const regenerateAiCover = () => delay({ coverImage: `https://picsum.photos/seed/${newId()}/1200/630` }, 800);
